@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>籌碼音樂控制器</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            background-color: #2c3e50;
+            color: white;
+        }
+
+        .controller {
+            background: #34495e;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            text-align: center;
+        }
+
+        .chip-container {
+            display: flex;
+            gap: 40px;
+            margin-top: 20px;
+        }
+
+        /* 籌碼基礎樣式 */
+        .chip {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            border: 8px dashed rgba(255,255,255,0.5);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            transition: transform 0.1s, box-shadow 0.2s;
+            user-select: none;
+            box-shadow: 0 6px 0 rgba(0,0,0,0.3);
+        }
+
+        .chip:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 rgba(0,0,0,0.3);
+        }
+
+        /* 紅色籌碼：開關 */
+        .red-chip {
+            background-color: #e74c3c;
+        }
+
+        /* 黃色籌碼：音量 */
+        .yellow-chip {
+            background-color: #f1c40f;
+            color: #333;
+        }
+
+        .status {
+            margin-top: 20px;
+            font-size: 1.2em;
+        }
+
+        #volume-display {
+            font-size: 0.8em;
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controller">
+        <h2>音樂籌碼控制台</h2>
+        
+        <div class="chip-container">
+            <div id="play-pause-btn" class="chip red-chip">
+                <span>ON / OFF</span>
+            </div>
+
+            <div id="volume-btn" class="chip yellow-chip">
+                <span>音量</span>
+            </div>
+        </div>
+
+        <div class="status">
+            狀態：<span id="play-state">停止</span>
+            <span id="volume-display">音量：50%</span>
+        </div>
+    </div>
+
+    <audio id="my-audio" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+        您的瀏覽器不支持 audio 標籤。
+    </audio>
+
+    <script>
+        const audio = document.getElementById('my-audio');
+        const playBtn = document.getElementById('play-pause-btn');
+        const volBtn = document.getElementById('volume-btn');
+        const playStateText = document.getElementById('play-state');
+        const volDisplayText = document.getElementById('volume-display');
+
+        // 音量等級設定
+        const volLevels = [0.2, 0.5, 0.8, 1.0];
+        let currentVolIdx = 1; // 預設 50%
+
+        // 點擊紅色籌碼：切換播放狀態
+        playBtn.addEventListener('click', () => {
+            if (audio.paused) {
+                audio.play();
+                playStateText.innerText = "播放中";
+                playStateText.style.color = "#2ecc71";
+            } else {
+                audio.pause();
+                playStateText.innerText = "已暫停";
+                playStateText.style.color = "#e74c3c";
+            }
+        });
+
+        // 點擊黃色籌碼：循環切換音量
+        volBtn.addEventListener('click', () => {
+            currentVolIdx = (currentVolIdx + 1) % volLevels.length;
+            const newVol = volLevels[currentVolIdx];
+            audio.volume = newVol;
+            volDisplayText.innerText = `音量：${Math.round(newVol * 100)}%`;
+        });
+    </script>
+</body>
+</html>
